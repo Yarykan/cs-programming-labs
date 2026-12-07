@@ -1,46 +1,52 @@
-def is_valid_command(c):
-    return c in ("0", "1", "2", "exit")
+def is_valid_command(command):
+    return command in ("0", "1", "2", "exit")
 
-def can_burn(p, f):
-    return f >= p
+def can_burn(power, fuel):
+    return fuel >= power
 
-def simulate_step(h, s, f, p, g, t):
-    f -= p
-    s = max(0, s + g - t * p)
-    h = max(0, h - s)
-    return h, s, f
+def simulate_step(height, speed, fuel, power, gravity, thrust_step):
+    fuel = fuel - power
+    speed = speed + gravity - thrust_step * power
+    if speed < 0:
+        speed = 0
+    height = height - speed
+    if height < 0:
+        height = 0
+    return height, speed, fuel
 
-def get_status(h, s, safe=2):
-    if h > 0: return "В полете"
-    return "Посадка успешна" if s <= safe else "Авария"
+def get_status(height, speed, safe_speed=2):
+    if height > 0:
+        return "В полете"
+    if speed <= safe_speed:
+        return "Посадка успешна"
+    return "Авария"
 
-def format_state(h, s, f):
-    return f"Высота: {h} | Скорость: {s} | Топливо: {f}"
+def format_state(height, speed, fuel):
+    return f"Высота: {height} | Скорость: {speed} | Топливо: {fuel}"
 
 def main():
-    h, s, f, g, t = 20, 2, 8, 2, 2  # Вариант 1
-    print(format_state(h, s, f))
-    
+    height = 20
+    speed = 2
+    fuel = 8
+    gravity = 2
+    thrust_step = 2
+    print(format_state(height, speed, fuel))
     while True:
-        cmd = input()
-        if not is_valid_command(cmd):
+        command = input()
+        if not is_valid_command(command):
             print("Ошибка команды")
             continue
-        if cmd == "exit":
+        if command == "exit":
             print("Полет прерван")
             break
-            
-        p = int(cmd)
-        if not can_burn(p, f):
+        power = int(command)
+        if not can_burn(power, fuel):
             print("Недостаточно топлива")
             continue
-            
-        h, s, f = simulate_step(h, s, f, p, g, t)
-        print(format_state(h, s, f))
-        
-        status = get_status(h, s)
+        height, speed, fuel = simulate_step(height, speed, fuel, power, gravity, thrust_step)
+        print(format_state(height, speed, fuel))
+        status = get_status(height, speed)
         if status != "В полете":
             print(status)
             break
-
 main()
