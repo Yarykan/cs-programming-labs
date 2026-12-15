@@ -23,30 +23,37 @@ def get_status(height, speed, safe_speed=2):
 
 def format_state(height, speed, fuel):
     return f"Высота: {height} | Скорость: {speed} | Топливо: {fuel}"
-
 def main():
     height = 20
     speed = 2
     fuel = 8
     gravity = 2
     thrust_step = 2
+    
     print(format_state(height, speed, fuel))
-    while True:
+    
+    while True:  
         command = input()
+        
         if not is_valid_command(command):
             print("Ошибка команды")
-            continue
+            continue  
+            
         if command == "exit":
             print("Полет прерван")
-            break
+            return  
+            
         power = int(command)
+        
         if not can_burn(power, fuel):
             print("Недостаточно топлива")
             continue
+            
         height, speed, fuel = simulate_step(height, speed, fuel, power, gravity, thrust_step)
         print(format_state(height, speed, fuel))
+        
         status = get_status(height, speed)
         if status != "В полете":
             print(status)
-            break
+            return  
 main()
